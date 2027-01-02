@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eastern Front Model 1941–45</title>
+<meta name="description" content="A month-by-month model of the German–Soviet war, June 1941 to December 1945, run many times in the browser: the front and the railways behind it on a map, the two armies, their war economies and the places taken, with settings for both sides and the real war as a second case. In English and Russian.">
+<link rel="stylesheet" href="css/type.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="mast"><span>Eastern Front Model</span><span>1941 to 1945</span><button type="button" id="lang" lang="ru" data-text="js/russian.js" data-face="css/type-russian.css">Русский</button></div>
+  <div class="dbl"></div>
+  <h1><span id="monthPre">The front on </span><span id="monthName"></span></h1>
+  <p class="lede" id="scen"></p>
+</header>
+
+<div class="bar" id="mbar"><button type="button" id="mopen">Settings</button><button type="button" id="mrun" class="on">Run</button><div class="status" id="status" aria-live="polite"></div><progress id="mprog" max="100" value="0" hidden></progress></div>
+
+<main id="main">
+  <section id="sec-map">
+ <div class="views" role="group" aria-label="What the map shows"><button type="button" id="vFront" class="on" aria-pressed="true">The front</button><button type="button" id="vSupply" aria-pressed="false">Supply</button></div>
+    <div class="mapwrap"><svg id="map" role="img" aria-label="Map of the front on the chosen day. The table under Details gives the places taken by then."></svg></div>
+    <div class="timebar"><button type="button" id="play" aria-label="Play from the start"><svg class="i-play" width="16" height="18" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg><svg class="i-pause" width="16" height="18" aria-hidden="true"><path d="M2 1h4v16H2zM10 1h4v16h-4z"/></svg></button><div class="track"><input type="range" id="month" min="0" max="55" step="1" value="31" aria-label="Day shown"><div class="years" id="years" aria-hidden="true"></div></div></div>
+    <p class="note" id="mapnote" hidden></p>
+    <div class="key" id="keyFront">
+      <span><svg width="26" height="10" aria-hidden="true"><path d="M0 5H26" stroke="var(--red)" stroke-width="3.4"/></svg>The front, middle run</span>
+      <span><svg width="26" height="13" aria-hidden="true"><rect class="sw" x=".5" y=".5" width="25" height="12" fill="var(--held)"/></svg>German-held</span>
+      <span><svg width="26" height="13" aria-hidden="true"><defs><pattern id="k-band" class="pt-band" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><circle cx="1.7" cy="1.7" r=".62"/></pattern></defs><rect class="sw" x=".5" y=".5" width="25" height="12" fill="url(#k-band)"/></svg>Nine runs in ten</span>
+      <span><svg width="26" height="13" aria-hidden="true"><defs><pattern id="k-core" class="pt-band" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><circle cx="1.7" cy="1.7" r=".62"/><circle cx="0" cy="0" r=".62"/><circle cx="0" cy="3.4" r=".62"/><circle cx="3.4" cy="0" r=".62"/><circle cx="3.4" cy="3.4" r=".62"/></pattern></defs><rect class="sw" x=".5" y=".5" width="25" height="12" fill="url(#k-core)"/></svg>Half the runs</span>
+      <span><svg width="26" height="12" aria-hidden="true"><circle cx="7" cy="6" r="4" fill="var(--ink)"/><circle cx="19" cy="6" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.3"/></svg>Town taken, not taken</span>
+    </div>
+    <div id="supplyBox" hidden>
+      <div class="weights"><b>Trains a day</b><span><svg width="100%" height="7" aria-hidden="true"><line x2="100%" y1="3.5" y2="3.5" stroke="var(--ink)" stroke-width="0.8"/></svg>under 6</span><span><svg width="100%" height="7" aria-hidden="true"><line x2="100%" y1="3.5" y2="3.5" stroke="var(--ink)" stroke-width="1.4"/></svg>6–15</span><span><svg width="100%" height="7" aria-hidden="true"><line x2="100%" y1="3.5" y2="3.5" stroke="var(--ink)" stroke-width="2.4"/></svg>15–30</span><span><svg width="100%" height="7" aria-hidden="true"><line x2="100%" y1="3.5" y2="3.5" stroke="var(--ink)" stroke-width="3.6"/></svg>30–50</span><span><svg width="100%" height="7" aria-hidden="true"><line x2="100%" y1="3.5" y2="3.5" stroke="var(--ink)" stroke-width="5.2"/></svg>over 50</span></div>
+      <div class="key">
+        <span><svg width="26" height="12" aria-hidden="true"><path d="M1 6H25" stroke="var(--red)" stroke-width="2.8"/></svg>Running full</span>
+        <span><svg width="26" height="12" aria-hidden="true"><path d="M1 6H25" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2.8 3"/></svg>Still broken</span>
+        <span class="wide"><svg width="26" height="12" aria-hidden="true"><path d="M1.5 3h6v6h-6z" fill="var(--ink)"/><path d="M11 6H25" stroke="var(--ink)" stroke-width="1.7" stroke-dasharray=".1 3.6" stroke-linecap="round"/></svg>Railhead, and on by lorry</span>
+        <span class="wide"><svg width="26" height="12" aria-hidden="true"><path d="M0 6H26" stroke="var(--ink)" stroke-width="5.6"/><path d="M0 6H26" stroke="var(--paper)" stroke-width="2.8"/></svg>The front, middle run</span>
+      </div>
+      <table class="forces" id="supply"></table>
+      <p class="note">The railways behind the middle front, as far as they are mended, weighted by all their trains. About two in five carry supplies on the German side (two in three in 1941), half on the Soviet. The table counts the trains whose loads reach the front. “Needed” is what attacks along the whole front would use.</p>
+    </div>
+  </section>
+
+  <section id="sec-bal">
+    <div class="two" id="armies"></div>
+    <p class="note" id="balnote"></p>
+    <table class="forces" id="forces"></table>
+    <p class="note" id="armnote"></p>
+  </section>
+
+  <section id="sec-econ">
+    <h2>War economies</h2>
+    <table class="forces" id="econ"></table>
+    <p class="note">For the month just ended. Tanks and aircraft: each country’s whole output, Allied aid included. Men: those sent to the East. Fuel: 100% is what the real German army of 1943 had for its size. Soviet food: the real 1943 is 100%. Goods per civilian: 100 is the worst month of the real 1942; this figure acts on the war. People: those still under Soviet rule of 191 million. Workers: those taken to Germany since 1943. Before 1943 the people, oil, food, fuel and men left to call up are only shown and do not act on the war.</p>
+  </section>
+
+  <details class="more" id="more"><summary>Details</summary><div class="morebody">
+    <div><h3>When places fall</h3><p class="sub" id="datesub"></p><div class="tablewrap" id="dates"></div></div>
+    <div class="how"><h3>How it works</h3>
+      <ul>
+        <li>Each run is one war, a month at a time from June 1941. The front moves along four roads (north, centre, south and the Caucasus) as strength, ground, season and supply allow, and falls back where the one beside it gives way.</li>
+        <li>From 1943 an army attacks where it has the strength and the supplies, stops when they are spent or after some 400 to 900 km, and rebuilds. Only its mobile reserve is moved from front to front; its other divisions stay where the plan puts them. The Germans attack only from when the ground dries in spring until the deep cold, by each year’s real weather. A front left alone digs in, and large towns hold an attacker up.</li>
+        <li>Supply comes by rail and goes on by lorry. Lines must be mended, and carry less the newer and longer they are. Lorries bring less the farther they drive, and wear out. An army short of supply fights more weakly.</li>
+        <li>Strength comes from the economy. Germany’s depends on the war in the West and on how far and how soon it mobilizes. The Soviet Union loses output, recruits, grain and oil with every region, and more with a great centre, whose works feed others. Without Lend-Lease or Baku it runs short of materials and aviation spirit.</li>
+        <li>If Soviet civilians are left with less than in the worst month of 1942, work at some point begins to fail. Nobody knows where that point lies, so each run draws its own.</li>
+        <li>Both armies lose men by one law: more the larger they and the enemy are, when they attack, and under heavier fire. Fast losses leave replacements less trained and drain the fighting arms first. A retreat costs prisoners, and a rout more.</li>
+        <li>Germany’s spare bombers attack Soviet works and mine the Volga and the Caspian. Its allies garrison the rear, and the Finns tie down Soviet men. Conquered land slowly yields oil, grain and workers, but costs garrisons. Once far stronger than the Red Army, Germany sends men home.</li>
+        <li>Luck varies by season and by front, alike for both sides; each run draws it, and all that is uncertain, afresh. Figures are the middle of the runs. The dotted band on the map holds nine runs in ten, its denser part half.</li>
+        <li>The base case has peace in the West from 1940 and an invasion on 1 June 1941; “The real war” under Settings puts everything as it was. The years 1941–42 are worked out in more detail, but with simpler supply. The rules from 1943 are under Inner workings. A war that turns west ends at Berlin.</li>
+      </ul>
+      <h3 style="margin-top:16px">What it cannot tell you</h3>
+      <ul>
+        <li>It has no politics: no collapse of morale, no change of government, no peace.</li>
+        <li>It is fitted to the real war of 1941–43 and checked on 1944 and 1945. The check on 1944 is not a clean one: its German prisoners and reinforcements and both armies’ new lorries are put in as they were, and the rules for losses and for a front that falls back with its neighbour were set with that year in view. Beyond the Volga, or at odds beyond about three to one, nothing real tests it.</li>
+        <li>Much rests on judgement, above all luck, how soon after the thaw the Germans attack, losses in retreat, the last reserves of men, what the home front could bear, Soviet output without foreign materials, the yield of conquered land, bombing and mines, how long towns hold, and railways thousands of kilometres long.</li>
+        <li>The railways are typically ten days and a fifth out. The lorries rest on a few real counts.</li>
+        <li>It knows the front on its four roads only; between them the map is a sketch.</li>
+        <li>Mud comes in the same months every year (a German attack is free of the spring’s once that year’s ground has dried), and snow is not counted. Railways are not bombed, and the Red Air Force bombs nothing behind the German front.</li>
+        <li>The war in the West, Lend-Lease, Japan and the days on which Germany’s allies leave a losing war are fixed beforehand, whatever happens in the East. No army from the West reaches Berlin, and bombing never stops Germany’s works.</li>
+        <li>In a close war a tenth more strength, kept up for three years, mostly decides it. Take such results as even.</li>
+        <li>Run as the real war, the middle run follows 1943 closely and goes about a tenth too far in 1944. Most places are won back within about two months of their real dates; the worst are Orsha, over seven months early, and Minsk and Gatchina, about four out. Berlin falls in the middle of May 1945, under two weeks late: in about one run in six before 1945, and in about one in twelve not by the end of that year.</li>
+      </ul>
+    </div>
+  </div></details>
+
+  <details class="more" id="works"><summary>Inner workings</summary><div class="morebody works">
+    <div><p class="sub" id="worksub"></p>
+      <table class="forces" id="wbal"></table>
+      <table class="forces" id="whome"></table>
+      <table class="forces" id="wcamp"></table>
+      <div class="tablewrap"><table class="forces" id="wroad"></table></div>
+      <table class="forces" id="wlorry"></table>
+      <table class="forces" id="warm"></table>
+      <table class="forces" id="wloss"></table>
+      <p class="note">An ally counts as 0.6 of a German. The edge is what a German soldier was worth in Soviet ones with the equipment of the real war; the last four lines under it say how far this war’s armies differ from the real ones: above 1 helps the Germans, below 1 the Red Army. From 1945 the centre and Caucasus roads give way to roads into Kazakhstan and Central Asia, not shown. The Soviet tanks and aircraft of 1941–42 are only shown and do not act on those years.</p></div>
+    <div class="how"><h3>The rules from 1943</h3>
+      <ul>
+        <li>Balance = German edge × (Germans at the front + 0.6 × allies) ÷ (Soviet men × what fuel and food leave of their power). The edge moves, against the real war, with tanks and aircraft a man (each to the power 0.2), shells a man (0.1 to 0.3), the part of the men who fight (0.3 to 0.6) and quality.</li>
+        <li>A fifth to a third of each army’s power is a mobile reserve of tanks, motorized troops and heavy guns. One front gets at most 2.2 times its even part, and it counts for less in close country. When idle it goes where the enemy struck the month before, or else to where it will attack next.</li>
+        <li>The rest of each army is divided among the three main fronts by plan, not by what the ground there is worth. In 1943 the north has 26%, the centre 41% and the south 33%; from 1944 12, 44 and 43%; where Germany is the weaker side, as in the real war, 23, 34 and 43%. A front short of its part makes up three-tenths of the gap in a month. The real armies massed more on their main fronts, by 5 to 12% of their men.</li>
+        <li>Reserves change fronts by rail, on half of the trains that the lines between can carry; another 8% a month go by road. The whole Soviet reserve of 1943 fills about 5,000 trains, the German about 2,700. In 1941–42 a northern or southern Soviet front with fewer lines than in the real war weighs less.</li>
+        <li>An army attacks where its odds pass 1.07 to 1 with the reserve, or 1.2 to 1 without it, and takes the fronts that promise most. The odds count the ground, how long the enemy has dug in, and each side’s supplies against its needs (power 0.3 to 0.6).</li>
+        <li>A German offensive can open once the ground has dried where the front stands, by that year’s temperatures and rain, or up to 14 days later; in the Caucasus not before 15 April. From then on that spring’s mud no longer slows a German attack. At Moscow that is 2 May 1943, 16 May 1944 and 30 May 1945; at Kuybyshev 6 May, 12 May and 1 June.</li>
+        <li>A German offensive must stop on a day drawn from 5 to 25 December, two weeks sooner beyond the Urals, or when the average temperature at the front, by monthly records, first falls to −10 °C: at Moscow on 5 December 1941; on the Volga not before February in the mild winter of 1943–44, and at the end of November in 1944 and 1945.</li>
+        <li>A month of attack uses up a fifth of the reserve. An offensive ends when the reserve, the supplies or the odds are gone; the next waits until the reserve is 70% rebuilt and, where waiting brings supplies in, for four weeks’ stock.</li>
+        <li>An attacker moves 500 to 600 km a month times the natural logarithm of his odds, less in mud and hard country; past the breaking ratio, as fast as supply can follow. The Caucasus front moves with the balance every month, without a mobile reserve.</li>
+        <li>Each of the three fronts where either army attacks costs in a month 5.6 to 7.5% of the whole Red Army and 1.8 to 2.4% of the German, at the strengths of January 1943; a quiet front an eighth of that. The share falls as an army grows (power −0.25) and rises with the enemy’s numbers (0.4), better quality (1 for the Red Army, 0.5 for Germany) and fire (0.15 to 0.45), to 11.5% at most in all.</li>
+        <li>Each 100 km won in a month raises losses by about half for the Red Army and doubles them for Germany. Each kilometre given up costs prisoners: 0.01% of the German army in 1943 and 0.07% from the summer of 1944; 0.025 to 0.06% of the Red Army, and no less than 0.058% once the balance against it passes about 1.6 to 1, as in its rout of the summer of 1942.</li>
+        <li>An attack uses 1.1 supply trains a day for each 100,000 Germans, 0.5 for each 100 of their tanks or aircraft, and 1.3 for each 100,000 Soviet soldiers; a front under attack about four-fifths of that, a quiet one a quarter to a half. The rest is stored.</li>
+        <li>German crews mend 170 km of line a day in all, Soviet crews 110; on one line at most 8 km (28 in June 1941), Soviet 24. A great river counts as 120 to 400 km. A new single line opens at 6 trains a day each way (Soviet 10) and comes to 24 in some months; one never fought over carries 36 (Soviet 30). Four-fifths of that can be counted on.</li>
+        <li>Lorry work is counted in trains a day times km: 14,500 for the German fleet of June 1941 (60,000 tons), 11,000 for the Soviet of January 1943, less than half in mud. Troops fetch for themselves within 50 km of a railhead, and no column goes beyond 400. Fronts that stand are fed first.</li>
+        <li>At full work two lorries in five break down in a month, more in mud and on the march; of these three German in ten and one Soviet in twenty are lost for good. A quarter of the broken are mended each month. New German lorries come as in the real 1943, more with peace in the West and as armaments grow; Soviet ones from Moscow and Gorky (42% each), Ulyanovsk and Miass while those stand, and by Lend-Lease.</li>
+        <li>Tanks lost in a month = rate × √(German × Soviet tanks at the front) × the part of the front that is fighting, at most half of those there. The rate is 0.88 for Soviet tanks and 0.18 for German (0.34 in a retreat); for aircraft 0.25 and 0.09, a quiet front counting half. The Red Army loses another 3.4% of all its aircraft without a fight.</li>
+        <li>About two-thirds of the Red Army’s new tanks and aircraft go to the front, more when it is short. Either army can use only so many for each 1,000 men.</li>
+        <li>A quarter of the km a side has gone on a road is forgotten each month. When the rest comes to 550 to 750 that army stands for two to four months, whatever its odds.</li>
+        <li>A large town holds an attacker for its weight times the run’s draw, divided by the square root of his odds, in months. Moscow and Stalingrad weigh 2, Gorky 1.5, Saratov 1, Kazan, Kuybyshev and Perm 0.6, the rest 0.2 to 0.5. Past the breaking ratio any but the first two weighs at most 0.2.</li>
+        <li>Lend-Lease comes half by the Pacific and a quarter each by Persia and the Arctic; tanks come by the last two alone, what is bought with gold by the Pacific alone. Persia’s part falls to 45% when Astrakhan is lost, and the Arctic’s ends with Archangel.</li>
+        <li>In both armies about half of the casualties other than prisoners never return.</li>
+        <li>At full strength 51.5% of an army are fighting arms, and they bear 94.5% of its losses other than prisoners; replacements are shared out in the same way. Each month 10 to 30% of what they still lack comes from the rear, as green as recruits.</li>
+        <li>Goods per civilian are what the country makes and receives, less its arms and less 4,000 roubles of 1937 a year for each man in the forces besides his pay. The home front breaks somewhere between the worst month of the real 1942 and 15% below it. Bread counts in the same way, against the year after the harvest of 1942. Want is felt over six months.</li>
+        <li>Past that point work falls each month by a fifth of the shortfall, by 7% at most, and arms, harvest and other output with it; short of it, work recovers by 2% a month. The call-up stops once a tenth of the work is lost; those men can still be called later.</li>
+        <li>Moscow and its province have 17% of all industry and about 9% of the arms works; Gorky has 6 and 17%. Where less industry is left than arms works, arms output falls with the gap (power 0.3 to 0.7).</li>
+        <li>A harvest is eaten from September to August, by the army first. It follows the fuel the army leaves to the farms (power 0.1 to 0.3).</li>
+        <li>Fuel, shells and the State’s grain are stored region by region. From October 1941 two-fifths a month of what lies within 200 km of the front goes to the rear, as far as an eighth of the town’s trains can carry it; the rest falls with the region. An army thrown back 110 km in a month loses a third of the supplies at its front, and at 200 km more than half.</li>
+        <li>Behind the Red Army stand 1.3 to 2.2 million men, in the districts and on quiet fronts. While it is under five million, 120,000 to 180,000 of them a month go to it.</li>
+        <li>Skilled men kept back for the works are 2.9% of the people. When the recruits run out and the Red Army is smaller than the real one, up to 0.08% of the people a month are taken from among them, never more than half in all; each costs the arms works two to four average hands. Dead and captured beyond the real number are missed at work too.</li>
+        <li>To the end of 1944 the war in the West takes the men, armaments and fuel it really took, month by month. Through 1945 it leaves the East seven-tenths of the armaments and fuel of December 1944, about the real average of January to March.</li>
+        <li>In the real war without the West, what it took comes over by twelfths during 1943. The men already lost there stay lost.</li>
+        <li>Quality is trained leaders, seasoned men and method. Losses take the first two, replacements arrive greener the faster men are lost, and method improves with practice.</li>
+        <li>Soviet output is the real one of 1943 and 1944, less the regions and hands lost and, without Lend-Lease, the materials. Aircraft follow the aluminium by its square root, shells the explosives (power 0.7), flying the aviation spirit.</li>
+        <li>Refineries on the Volga and in the Urals make 15 to 35% of the Soviet aviation spirit, less as their own oilfields are lost. Baku makes the rest and ships it first, even when cut off. When Baku falls stocks run down over three months.</li>
+        <li>Three German aircraft in ten are bombers. Of those beyond one and a half times the real air force, 30 to 70% leave the front for Soviet works, six times a month and fewer in winter: at full weight to 700 km, not at all beyond 1,000 to 1,200. At first 700 sorties put out a quarter to two-fifths of a region the size of Gorky’s, as in June 1943; later ones do less. Two-fifths of what is out is mended each month, and no region loses more than half at once.</li>
+        <li>Of Germany’s allies 400,000 are Finns, for as long as Finland fights. The Red Army keeps at least 0.4 to 0.8 men facing each, never more than 15% of itself; while it is larger than the German side this changes nothing. The other allies find 25 to 75% of the garrisons. Each frees a German for the front, where he would count as 0.6 himself.</li>
+        <li>From the season after Germany reaches the Volga at Stalingrad, boats add 10 to 30% to the trains of its southern front from May to October, and to the centre’s once it has held Gorky for a season; Soviet aircraft take at most half of that. While Astrakhan or Baku is Soviet and within reach, 10 to 30% of the spare bombers lay mines: at first 500 sorties in a month stop a quarter to nearly half of Baku’s oil and of the Lend-Lease by Persia, later ones less.</li>
+        <li>Baku is Germany’s first goal in 1943. From the fall of Stalingrad until Baku falls its railway gets a quarter to three-quarters more trains, with engines and wagons from the southern front. Under another German plan for 1943 the extra trains wait until 1944; on the defensive so does the drive.</li>
+        <li>If the Caucasus is cut off by January 1943, the force there is 11.5% of the Red Army, its real part that month, with only its own region’s recruits. Its fighting worth falls by half over a year, and it breaks up once Baku is lost.</li>
+        <li>Where the Soviet counter-offensive of November 1942 is held, the German army it would have trapped fights on.</li>
+      </ul>
+      <h3 style="margin-top:16px">What moves the result most</h3>
+      <p style="margin:0 0 6px">Each run draws some 250 figures: those below, and others for 1941–42 and the German economy. A few do most of the work. Their rough share of the spread between runs, in the base case:</p>
+      <ul>
+        <li>How far an army attacks before it must halt, and how long it then stands: 30% for the date of Chelyabinsk’s fall, about 15% for Kuybyshev’s and 17% for the southern front at the end of 1943.</li>
+        <li>Moscow’s defences in 1942: 9% for the Red Army’s size at the end of 1943. The exchange of losses in 1941–42: 5%.</li>
+        <li>How many men peace in the West frees for the East: 12% for the German army’s size at the end of 1943. The rate of loss on a fighting front: 12%.</li>
+        <li>Luck: a quarter to a half for where the fronts stand.</li>
+        <li>Four figures in five: under 1% for any main result.</li>
+      </ul>
+      <h3 style="margin-top:16px">What each run draws</h3>
+      <table class="forces draws" id="wdraw">
+        <tr><th>Drawn once a run</th><th class="n">Between</th></tr>
+        <tr><td>German edge over the Red Army, man for man</td><td class="n">1.61–1.74</td></tr>
+        <tr><td>Balance at which a front breaks</td><td class="n">2.0–2.3</td></tr>
+        <tr><td>Fastest advance through a broken front, km a day</td><td class="n">15–25</td></tr>
+        <tr><td>Soviet men lost a month on each fighting front, at the real strengths</td><td class="n">5.6–7.5%</td></tr>
+        <tr><td>German men lost a month on each fighting front, at the real strengths</td><td class="n">1.8–2.4%</td></tr>
+        <tr><td>Weight of the enemy’s fire in losses, power</td><td class="n">0.15–0.45</td></tr>
+        <tr><td>Weight of shells in the balance, power</td><td class="n">0.1–0.3</td></tr>
+        <tr><td>Training lost as losses mount, power</td><td class="n">0.1–0.3</td></tr>
+        <tr><td>Weight in the balance of the part of the men who fight, power</td><td class="n">0.3–0.6</td></tr>
+        <tr><td>Lack of fighting men made up from the rear in a month</td><td class="n">10–30%</td></tr>
+        <tr><td>Soviet prisoners for each km of German advance, share of the Red Army</td><td class="n">0.025–0.06%</td></tr>
+        <tr><td>Mobile reserve, share of an army’s power</td><td class="n">22–32%</td></tr>
+        <tr><td>Months to rebuild it</td><td class="n">2.5–4</td></tr>
+        <tr><td>What eight months of digging in adds to the defence</td><td class="n">34–50%</td></tr>
+        <tr><td>How far an army attacks before it must halt, km</td><td class="n">550–750</td></tr>
+        <tr><td>How long it then stands, months</td><td class="n">2–4</td></tr>
+        <tr><td>How long towns hold, times the middle</td><td class="n">×0.5–1.5</td></tr>
+        <tr><td>From dry ground to the opening of a German offensive, days</td><td class="n">0–14</td></tr>
+        <tr><td>German offensive season ends, at the latest</td><td class="n">5–25 Dec.</td></tr>
+        <tr><td>Pace of the German railway crews, times the middle</td><td class="n">×0.75–1.25</td></tr>
+        <tr><td>Beyond the front of January 1943, times that</td><td class="n">×0.5–1.0</td></tr>
+        <tr><td>Trains a day each way on a German line just opened</td><td class="n">5–7</td></tr>
+        <tr><td>Fall of a German line’s capacity with its length, power</td><td class="n">0.3–1.0</td></tr>
+        <tr><td>What an army’s lorries can move, times the middle</td><td class="n">×0.8–1.2</td></tr>
+        <tr><td>How fast they wear out, times the middle</td><td class="n">×0.75–1.25</td></tr>
+        <tr><td>Extra trains for Baku’s railway until the city falls</td><td class="n">25–75%</td></tr>
+        <tr><td>What a railway newly taken by the Red Army carries</td><td class="n">45–65%</td></tr>
+        <tr><td>German tanks fielded for 1,000 men, at most</td><td class="n">1.8–2.6</td></tr>
+        <tr><td>German aircraft fielded for 1,000 men, at most</td><td class="n">1.6–2.4</td></tr>
+        <tr><td>Germany’s spare bombers sent against Soviet works</td><td class="n">30–70%</td></tr>
+        <tr><td>Reach of those bombers, km</td><td class="n">1,000–1,200</td></tr>
+        <tr><td>What a sortie against works does, times the middle</td><td class="n">×0.6–1.8</td></tr>
+        <tr><td>Sorties after which bombing does half as much</td><td class="n">1,500–4,500</td></tr>
+        <tr><td>Soviet men kept facing each Finn, at least</td><td class="n">0.4–0.8</td></tr>
+        <tr><td>Garrison men found by Germany’s other allies</td><td class="n">25–75%</td></tr>
+        <tr><td>What river boats add to German trains, May to October</td><td class="n">10–30%</td></tr>
+        <tr><td>Germany’s spare bombers sent to mine the Volga and the Caspian</td><td class="n">10–30%</td></tr>
+        <tr><td>What a mining sortie does, times the middle</td><td class="n">×0.6–1.8</td></tr>
+        <tr><td>Mining sorties after which mines do half as much</td><td class="n">1,000–3,000</td></tr>
+        <tr><td>What mobilizing twelve months sooner adds to the German armaments peak</td><td class="n">5–15%</td></tr>
+        <tr><td>Soviet tanks fielded for 1,000 men, at most</td><td class="n">2.0–3.2</td></tr>
+        <tr><td>Soviet aircraft fielded for 1,000 men, at most</td><td class="n">3.3–5.0</td></tr>
+        <tr><td>Lend-Lease metal the Soviets buy with gold instead</td><td class="n">30–70%</td></tr>
+        <tr><td>Lend-Lease aviation spirit the Soviets buy with gold</td><td class="n">20–60%</td></tr>
+        <tr><td>Lend-Lease explosives the Soviets buy with gold</td><td class="n">0–40%</td></tr>
+        <tr><td>Soviet aviation spirit made outside Baku</td><td class="n">15–35%</td></tr>
+        <tr><td>Weight of Soviet fuel shortage, power</td><td class="n">0.25–0.45</td></tr>
+        <tr><td>Weight of Soviet food shortage, power</td><td class="n">0.2–0.5</td></tr>
+        <tr><td>Where the Soviet home front breaks, the worst month of 1942 = 100</td><td class="n">85–100</td></tr>
+        <tr><td>Weight of the works that feed the Soviet arms works, power</td><td class="n">0.3–0.7</td></tr>
+        <tr><td>Weight of the farms’ fuel in the Soviet harvest, power</td><td class="n">0.1–0.3</td></tr>
+        <tr><td>Soviet reserve of shells in January 1943, months</td><td class="n">1–3</td></tr>
+        <tr><td>Soviet men left to call up, January 1943</td><td class="n">1.6–2.4 m</td></tr>
+        <tr><td>Soviet troops in the districts, January 1943</td><td class="n">0.9–1.5 m</td></tr>
+        <tr><td>Soviet troops on quiet fronts, January 1943</td><td class="n">0.4–0.7 m</td></tr>
+        <tr><td>Soviet troops of both kinds sent to the front in a month</td><td class="n">120,000–180,000</td></tr>
+        <tr><td>What one skilled man taken from Soviet works is worth, in average hands</td><td class="n">2–4</td></tr>
+        <tr><td>Soviet works moved from a region that falls</td><td class="n">0–30%</td></tr>
+        <tr><td>Soviet people who get away from it</td><td class="n">15–28%</td></tr>
+        <tr><td>Yield of captured grain land</td><td class="n">35–65%</td></tr>
+        <tr><td>Yield of captured Caucasus oilfields, at most</td><td class="n">25–50%</td></tr>
+      </table>
+      <p class="note">Every value between the two ends is as likely as another; only what a sortie does more often falls below the middle. Where no army is named, both are meant. Luck is drawn each quarter for each side and front.</p>
+    </div>
+  </div></details>
+</main>
+</div>
+
+<div class="shade" id="shade"></div>
+<aside class="levers" id="panel" aria-label="Settings">
+  <div class="phead"><h2>Settings</h2><button type="button" id="sheetClose">Close</button></div>
+  <div class="changed" id="changed"></div>
+  <div class="presets"><button type="button" id="pBase">Base case</button><button type="button" id="pReal">The real war</button></div>
+
+  <details class="grpd" open data-g="runs"><summary><span class="grp">Runs</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_runs"><label for="runs"><span>Runs<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="runs"><option value="400">400 (quicker)</option><option value="1600" selected>1,600 (as shown on opening)</option></select><div class="hint" hidden>More runs give steadier figures.</div></div>
+    <div class="lv" id="w_horizon"><label for="horizon"><span>Run until<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="horizon"><option value="12">December 1943</option><option value="24">December 1944</option><option value="36" selected>December 1945</option></select><div class="hint" hidden>Every run starts in June 1941. The choice does not change the years to 1943.</div></div>
+  </div></details>
+
+  <details class="grpd" open data-g="germany"><summary><span class="grp">Germany's war effort</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_mob"><label for="mob"><span>German mobilization<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="mob"><option value="0">0: held at the level of June 1941</option><option value="0.67" selected>0.67: two-thirds of it (base)</option><option value="1">1: as in the real war</option></select><div class="hint" hidden>The share of Germany’s real growth in men under arms after June 1941. Armaments follow it unless set below.</div></div>
+    <div class="lv" id="w_armmob"><label for="armmob"><span>German armaments effort<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="armmob"><option value="" selected>As the mobilization of men (base)</option><option value="0.5">0.5: half the real growth</option><option value="1">1: as in the real war</option></select><div class="hint" hidden>The share of the real growth of German armaments after June 1941. Fewer men called up would have left more hands for the works.</div></div>
+    <div class="lv" id="w_soon"><label for="soon"><span>When Germany mobilizes<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="soon"><option value="" selected>As in the real war (base)</option><option value="6">Six months sooner</option><option value="12">Twelve months sooner</option></select><div class="hint" hidden>Germany turned to full war production only in 1942. Six months sooner: the same growth comes half a year earlier, and armaments end about 5% higher by July 1944. Twelve months sooner: it goes at twice its real pace until June 1942, and armaments end about 10% higher; a test of the idea rather than something Germany could have done.</div></div>
+    <div class="lv" id="w_west"><label for="west"><span>War in the West<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="west"><option value="0" selected>None: peace since 1940 (base)</option><option value="0.5">Half the real claims</option><option value="1">As in the real war</option></select><div class="hint" hidden>What it takes of Germany’s men, armaments and oil; its fighting is not followed. In the real war without it, peace in the West comes in January 1943 and takes a year to tell.</div></div>
+    <div class="lv" id="w_stay"><label for="stay"><span>German draw-down<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="stay"><option value="" selected>Once 10 to 1 the stronger (base)</option><option value="5">Once 5 to 1 the stronger</option><option value="none">Never: kept at full strength</option></select><div class="hint" hidden>Once Germany’s field army is this many times the stronger it sends men home, at most a twelfth of them a month, keeping its garrisons and that superiority; its allies go in proportion. It calls men back if the balance falls under half of that.</div></div>
+  </div></details>
+
+  <h3 class="era">1941–42</h3>
+  <p class="eranote">Each run’s 1943 starts from the December 1942 that these choices give.</p>
+  <div id="leverList"></div>
+
+  <h3 class="era">From 1943</h3>
+  <details class="grpd" open data-g="y43"><summary><span class="grp">Plans for 1943</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_plang"><label for="plang"><span>German plan<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="plang"><option value="" selected>As strength and supply allow (base)</option><option value="centre">Strike in the centre</option><option value="south">Strike in the south</option><option value="stand">Stand on the defensive</option></select><div class="hint" hidden>April to December 1943. A chosen front gets the whole mobile reserve and attacks even at poor odds; elsewhere the Germans attack only where they are clearly the stronger. On the defensive they open no offensive that year, save men and dig in deeper. Only in the base does Baku’s railway get extra trains.</div></div>
+    <div class="lv" id="w_plans"><label for="plans"><span>Soviet plan<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="plans"><option value="" selected>As strength and supply allow (base)</option><option value="dig">Dig in and wait</option><option value="yield">Give ground</option><option value="attack">Attack first</option></select><div class="hint" hidden>April to December 1943. Dig in: no offensive until a German one has been stopped, or until September; defences are dug faster and half as deep again. Give ground: it goes back before the blow. The Germans advance a quarter faster, but it loses three-tenths fewer men and half as many prisoners. Attack first: offensives go in sooner and even at poor odds.</div></div>
+  </div></details>
+  <details class="grpd" data-g="fight"><summary><span class="grp">The fighting</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_fortune"><label for="fortune"><span>Fortunes of war<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="fortune"><option value="" selected>Twice the real war's size (base)</option><option value="real">The real war's size</option></select><div class="hint" hidden>From 1943 operations go better or worse than strength alone would give, by season and by front: mostly a little, about one season in six brilliantly or badly. Bad luck tells most against an attacker far from his railheads. The real war’s size is the one that war suggests by itself; the base doubles it, since one war cannot settle it.</div></div>
+    <div class="lv" id="w_partisans"><label for="partisans"><span>Partisans<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="partisans"><option value="" selected>As in the real war's rear (base)</option><option value="none">None</option><option value="double">Twice as many</option></select><div class="hint" hidden>Bands grow over two years in each region taken, most in forest country. They tie down German troops and cut railways. In the base about one person in a hundred in forest country is in them at the peak, as in the real war.</div></div>
+  </div></details>
+  <details class="grpd" data-g="sov"><summary><span class="grp">The Soviet side</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_stocks"><label for="stocks"><span>Soviet fuel stocks in 1941<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="stocks"><option value="" selected>Two to three months' needs (base)</option><option value="none">None</option><option value="six">Six months' needs</option></select><div class="hint" hidden>Fuel in store when the war begins, in months of the army’s needs. It fills the gaps in supply, and part is lost with the land. No real figure was found: the base draws 1.5 to 3.5 months.</div></div>
+    <div class="lv" id="w_refugees"><label for="refugees"><span>People who get away east<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="refugees"><option value="" selected>A fifth to a quarter (base)</option><option value="none">None</option><option value="more">Two in five</option></select><div class="hint" hidden>The share of a fallen region’s people who escape. They must be fed, they work, and some of their men can be called up. The real evacuation of 1941–42 moved 16.5 million by the usual count, a fifth to a quarter.</div></div>
+    <div class="lv" id="w_callup"><label for="callup"><span>Soviet call-up<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="callup"><option value="" selected>At the real 1943 rate per head (base)</option><option value="1.5@0">Half as much again, from 1943</option><option value="2@0">Doubled, from 1943</option></select><div class="hint" hidden>The base calls up 330,000 a month from 122 million, in proportion to the people still held, while men are left. A harder call-up also takes men from work, once: doubled, as many again as were left in January 1943.</div></div>
+  </div></details>
+  <details class="grpd" data-g="late"><summary><span class="grp">1945</span><span class="cnt"></span></summary><div>
+    <div class="lv" id="w_japan"><label for="japan"><span>Japan<button type="button" class="q" aria-label="About this setting">?</button></span></label>
+      <select id="japan"><option value="" selected>Stays out (base)</option><option value="31">Takes the Pacific provinces, Aug. 1945</option></select><div class="hint" hidden>For runs to December 1945.</div></div>
+  </div></details>
+
+  <div class="runbox">
+    <div class="btns"><button id="run" class="on" type="button">Run the model</button><button id="reset" type="button">Back to the base case</button></div>
+    <progress id="prog" max="100" value="0" hidden></progress>
+    <div class="runmsg" id="runmsg" aria-live="polite">1,600 runs take up to a minute on a computer and longer on a phone.</div>
+  </div>
+</aside>
+
+<script src="data/base-case.js"></script>
+<script src="data/decisions.js"></script>
+<script src="data/map.js"></script>
+<script src="js/front.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
